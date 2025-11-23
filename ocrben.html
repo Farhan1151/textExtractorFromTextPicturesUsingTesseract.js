@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bangla + English OCR</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4.1.1/dist/tesseract.min.js"></script>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    #output { white-space: pre-wrap; background: #f3f3f3; padding: 10px; border: 1px solid #ccc; margin-top: 20px; }
+    img { max-width: 300px; display: block; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>Bangla + English OCR (Tesseract.js)</h2>
+  <input type="file" id="imageInput" accept="image/*">
+  <button onclick="extractText()">Extract Text</button>
+  <div>
+    <img id="preview" alt="Image preview" />
+  </div>
+  <pre id="output"></pre>
+
+  <script>
+    function extractText() {
+      const fileInput = document.getElementById('imageInput');
+      const output = document.getElementById('output');
+      const preview = document.getElementById('preview');
+
+      if (fileInput.files.length === 0) {
+        alert('Please select an image first.');
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+
+      reader.onload = function () {
+        preview.src = reader.result;
+
+        Tesseract.recognize(
+          reader.result,
+          'ben+eng', // Bengali + English
+          {
+            logger: m => {
+              output.textContent = 'Progress: ' + Math.round(m.progress * 100) + '%\nStatus: ' + m.status;
+            }
+          }
+        ).then(({ data: { text } }) => {
+          output.textContent = text;
+        }).catch(err => {
+          output.textContent = 'Error: ' + err.message;
+        });
+      };
+
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
